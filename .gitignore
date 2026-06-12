@@ -1,0 +1,12 @@
+.worktrees/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+dist/
+node_modules/
+web/dist/
+web/node_modules/
+service/.venv/
+*.pyc
+.DS_Store
