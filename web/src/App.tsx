@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { executePaperOrder, fetchDashboard } from "./api/client";
-import type { DashboardPayload } from "./api/types";
+import { executePaperOrder, fetchDashboard, refreshLiveData } from "./api/client";
+import type { DashboardPayload, RefreshResult } from "./api/types";
 import { OpportunityDetail } from "./components/OpportunityDetail";
 import { OpportunityRadar } from "./components/OpportunityRadar";
 import { PortfolioRiskPanel } from "./components/PortfolioRiskPanel";
@@ -8,12 +8,17 @@ import { WorldCupContextPanel } from "./components/WorldCupContextPanel";
 
 export function App() {
   const [dashboard, setDashboard] = useState<DashboardPayload | null>(null);
+  const [refreshResult, setRefreshResult] = useState<RefreshResult | null>(null);
   const [selectedOpportunityId, setSelectedOpportunityId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [actionState, setActionState] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchDashboard()
+    refreshLiveData()
+      .then((result) => {
+        setRefreshResult(result);
+        return fetchDashboard();
+      })
       .then((payload) => {
         setDashboard(payload);
         setSelectedOpportunityId(payload.opportunities[0]?.id ?? null);
@@ -55,6 +60,14 @@ export function App() {
     <main className="app-shell">
       <WorldCupContextPanel context={dashboard.context} />
       <section className="center-workspace">
+        {refreshResult && (
+          <div className={refreshResult.mode === "live" ? "refresh-status live" : "refresh-status seed"}>
+            <span>Live data: {refreshResult.mode}</span>
+            <small>
+              {refreshResult.market_count} markets · {refreshResult.news_count} news
+            </small>
+          </div>
+        )}
         <OpportunityRadar
           opportunities={dashboard.opportunities}
           selectedOpportunityId={selectedOpportunityId}

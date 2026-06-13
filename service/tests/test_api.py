@@ -36,3 +36,15 @@ def test_paper_order_endpoint_executes_simulated_order() -> None:
     assert response.status_code == 200
     payload = response.json()
     assert payload["status"] == "executed"
+
+
+def test_refresh_returns_structured_live_refresh_metadata() -> None:
+    client = TestClient(app)
+
+    response = client.post("/api/refresh")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert set(payload) >= {"status", "mode", "market_count", "snapshot_count", "news_count", "warnings"}
+    assert payload["mode"] in {"live", "seed"}
+    assert isinstance(payload["warnings"], list)

@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.domain.seed_data import build_seed_repository
+from app.live_data import NewsDataProvider, PolymarketDataProvider, refresh_live_data
 from app.orders import OrderDraftError, execute_paper_order
 from app.risk import PaperPortfolio
 from app.signals import build_opportunities
@@ -35,8 +36,9 @@ def dashboard() -> dict[str, object]:
 
 
 @router.post("/refresh")
-def refresh() -> dict[str, str]:
-    return {"status": "refreshed", "mode": "seed"}
+def refresh() -> dict[str, object]:
+    result = refresh_live_data(repo, PolymarketDataProvider(), NewsDataProvider())
+    return result.model_dump()
 
 
 @router.post("/paper-orders")

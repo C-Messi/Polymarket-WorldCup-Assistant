@@ -1,4 +1,12 @@
-import type { DashboardPayload } from "./types";
+import type { DashboardPayload, RefreshResult } from "./types";
+
+export async function refreshLiveData(): Promise<RefreshResult> {
+  const response = await fetch("/api/refresh", { method: "POST" });
+  if (!response.ok) {
+    throw new Error(`Refresh request failed: ${response.status}`);
+  }
+  return response.json() as Promise<RefreshResult>;
+}
 
 export async function fetchDashboard(): Promise<DashboardPayload> {
   const response = await fetch("/api/dashboard");

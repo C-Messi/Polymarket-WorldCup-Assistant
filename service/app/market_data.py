@@ -1,4 +1,16 @@
+from dataclasses import dataclass
+
 from app.domain.models import Market, Match, NewsItem, PriceSnapshot, Team, TournamentStage
+
+
+@dataclass(frozen=True)
+class RepositorySnapshot:
+    markets: dict[str, Market]
+    snapshots: dict[str, PriceSnapshot]
+    teams: dict[str, Team]
+    matches: dict[str, Match]
+    stages: dict[str, TournamentStage]
+    news: dict[str, NewsItem]
 
 
 class InMemoryRepository:
@@ -27,6 +39,24 @@ class InMemoryRepository:
 
     def replace_news(self, news_items: list[NewsItem]) -> None:
         self._news = {item.id: item for item in news_items}
+
+    def snapshot(self) -> RepositorySnapshot:
+        return RepositorySnapshot(
+            markets=dict(self._markets),
+            snapshots=dict(self._snapshots),
+            teams=dict(self._teams),
+            matches=dict(self._matches),
+            stages=dict(self._stages),
+            news=dict(self._news),
+        )
+
+    def restore(self, snapshot: RepositorySnapshot) -> None:
+        self._markets = dict(snapshot.markets)
+        self._snapshots = dict(snapshot.snapshots)
+        self._teams = dict(snapshot.teams)
+        self._matches = dict(snapshot.matches)
+        self._stages = dict(snapshot.stages)
+        self._news = dict(snapshot.news)
 
     def list_markets(self) -> list[Market]:
         return list(self._markets.values())

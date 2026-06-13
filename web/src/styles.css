@@ -54,9 +54,34 @@ button {
 
 .center-workspace {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 12px;
   min-width: 0;
+}
+
+.refresh-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #d8e0e7;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 8px 10px;
+  color: #3d4b57;
+  font-size: 13px;
+}
+
+.refresh-status span {
+  font-weight: 700;
+}
+
+.refresh-status.live span {
+  color: #137333;
+}
+
+.refresh-status.seed span {
+  color: #9a6700;
 }
 
 .stack {

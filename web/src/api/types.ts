@@ -76,3 +76,12 @@ export type DashboardPayload = {
   opportunities: Opportunity[];
   portfolio: PortfolioSummary;
 };
+
+export type RefreshResult = {
+  status: string;
+  mode: "live" | "seed";
+  market_count: number;
+  snapshot_count: number;
+  news_count: number;
+  warnings: string[];
+};
